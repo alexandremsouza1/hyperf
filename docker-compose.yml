@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperf_app
+    ports:
+      - 9501:9501
+    volumes:
+       - ./:/opt/www
+    environment:
+      - APP_ENV=dev
+      - SCAN_CACHEABLE=false
+      - TIMEZONE=America/Sao_Paulo
+    depends_on:
+      - rabbitmq
+      - postgres
+      - redis
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=hyperf
+      - POSTGRES_PASSWORD=hyperf
+      - POSTGRES_DB=hyperf
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  rabbitmq_data:
+  postgres_data:
+  redis_data:
